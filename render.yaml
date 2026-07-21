@@ -1,0 +1,23 @@
+# Render Blueprint - https://render.com/docs/blueprint-spec
+# Deploys the FastAPI backend as a persistent web service (not serverless),
+# which this app needs for its local-file portfolio/cache storage and
+# long-running yfinance requests.
+#
+# Usage: on Render, "New +" -> "Blueprint", point at this repo, it reads this
+# file automatically. Or deploy manually with the same settings:
+#   Root Directory: backend
+#   Build Command:  pip install -r requirements.txt
+#   Start Command:  uvicorn app.main:app --host 0.0.0.0 --port $PORT
+services:
+  - type: web
+    name: index-overlap-backend
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: DATA_SOURCE
+        value: yfinance
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false # set this to your deployed frontend URL, e.g. https://your-app.vercel.app

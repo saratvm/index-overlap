@@ -83,6 +83,43 @@ To switch to Schwab (or another brokerage API) once you have credentials:
 4. Restart the backend. No other file changes needed — routes and analytics
    services only ever call the `FundDataSource` interface.
 
+## Deploying (optional)
+
+This app was built as a local tool first — the backend keeps its portfolio and
+cache as local JSON files and runs as a persistent process, which is a mismatch
+for serverless platforms. If you want it running somewhere other than your own
+machine, deploy the two halves separately:
+
+**Backend → Render, Railway, Fly.io, or any host that runs a persistent process**
+(not a serverless-functions-only platform — the backend needs `uvicorn` running
+continuously). A `render.yaml` blueprint is included:
+
+1. On Render: **New → Blueprint**, point it at this repo. It picks up
+   `render.yaml` automatically (root directory `backend`, build
+   `pip install -r requirements.txt`, start
+   `uvicorn app.main:app --host 0.0.0.0 --port $PORT`).
+2. Set the `CORS_ALLOWED_ORIGINS` env var to your deployed frontend's URL
+   (comma-separated if more than one) — see [backend/app/main.py](backend/app/main.py).
+   `*.vercel.app` origins are always allowed by default so Vercel preview
+   deployments work without touching this.
+3. Note the backend's public URL (e.g. `https://index-overlap-backend.onrender.com`).
+
+**Frontend → Vercel** (or Netlify, or any static host):
+
+1. Set the project's **Root Directory** to `frontend`.
+2. Add an env var `VITE_API_BASE_URL` set to the backend URL from step 3 above.
+3. Redeploy. The frontend reads this at build time
+   (see [frontend/.env.example](frontend/.env.example) and
+   [frontend/src/api/client.ts](frontend/src/api/client.ts)) — without it, the
+   app falls back to `http://localhost:8000`, which only works when both
+   halves run on your own machine.
+
+**Limitation:** most free/low-cost hosts for persistent processes don't
+guarantee the local disk survives a redeploy or restart. Your portfolio and
+cache will reset to the default example on those events — re-enter your funds
+from the Portfolio tab, or swap `portfolio_store.py` for a real database if you
+need it to survive redeploys.
+
 ## Assumptions & limitations
 
 These are stated in the UI next to the relevant numbers, collected here for

@@ -1,3 +1,4 @@
+import os
 from concurrent.futures import ThreadPoolExecutor
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
@@ -12,9 +13,19 @@ from .services import returns as returns_svc
 
 app = FastAPI(title="Index Fund Overlap Checker")
 
+# CORS_ALLOWED_ORIGINS: comma-separated extra origins allowed to call this API
+# (e.g. your deployed frontend's URL: https://your-app.vercel.app). Local dev
+# origins are always allowed.
+_extra_origins = [
+    o.strip() for o in os.environ.get("CORS_ALLOWED_ORIGINS", "").split(",") if o.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173", *_extra_origins],
+    # Vercel preview deployments get a new subdomain per deploy - allow any
+    # *.vercel.app origin so previews work without updating this env var each time.
+    allow_origin_regex=r"https://.*\.vercel\.app",
     allow_methods=["*"],
     allow_headers=["*"],
 )
