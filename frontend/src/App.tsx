@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import "./App.css";
-import { api } from "./api/client";
+import { api, BACKEND_NOT_CONFIGURED } from "./api/client";
 import type {
   ConcentrationResponse, DashboardResponse, FundEntry, OverlapResponse,
   RecommendationsResponse, ReturnsResponse, StressTestResponse,
@@ -44,6 +44,7 @@ function App() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (BACKEND_NOT_CONFIGURED) return;
     api.getPortfolio().then((res) => {
       setFunds(res.funds);
       setWeights(res.normalized_weights);
@@ -122,6 +123,35 @@ function App() {
       setLoading(false);
     }
   };
+
+  if (BACKEND_NOT_CONFIGURED) {
+    return (
+      <div className="app">
+        <div className="app-header">
+          <div>
+            <h1>Index Fund Overlap Checker</h1>
+            <div className="subtitle">Overlap risk, concentration, and diversification analysis for your index funds</div>
+          </div>
+        </div>
+        <div className="card">
+          <h2>Backend not configured</h2>
+          <p className="section-note" style={{ marginTop: 8 }}>
+            This is a production build with no <code>VITE_API_BASE_URL</code> set,
+            so there's no backend to talk to yet. This frontend needs a separately
+            deployed backend (Vercel doesn't run the Python/FastAPI server) — see{" "}
+            <a href="https://github.com/saratvm/index-overlap#deploying-optional" target="_blank" rel="noreferrer">
+              the Deploying section of the README
+            </a>{" "}
+            for the two-step setup:
+          </p>
+          <ol className="section-note" style={{ marginTop: 8, paddingLeft: 18 }}>
+            <li>Deploy <code>backend/</code> to Render, Railway, or Fly.io (a <code>render.yaml</code> blueprint is included).</li>
+            <li>In this Vercel project's settings, add an environment variable <code>VITE_API_BASE_URL</code> set to that backend's URL, then redeploy.</li>
+          </ol>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="app">

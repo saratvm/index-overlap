@@ -2,6 +2,11 @@
 // deployed backend's URL. Falls back to localhost for local dev.
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
 
+// True when running a production build with no backend URL configured - the
+// app would otherwise fail every request against localhost. App.tsx checks
+// this to show a setup message instead of a wall of fetch errors.
+export const BACKEND_NOT_CONFIGURED = import.meta.env.PROD && !import.meta.env.VITE_API_BASE_URL;
+
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE_URL}${path}`, {
     headers: options?.body && !(options.body instanceof FormData)

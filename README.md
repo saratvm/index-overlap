@@ -106,13 +106,22 @@ continuously). A `render.yaml` blueprint is included:
 
 **Frontend → Vercel** (or Netlify, or any static host):
 
-1. Set the project's **Root Directory** to `frontend`.
+A root-level [vercel.json](vercel.json) tells Vercel to install/build/output
+from `frontend/`, so importing this repo fresh works with zero dashboard
+configuration — no need to manually set Root Directory. (If you already have a
+Vercel project from before this file existed and it has Root Directory
+manually set to `frontend`, either reset that back to blank/default so
+`vercel.json` takes over, or just leave it — `frontend`'s own Vite setup builds
+fine either way.)
+
+1. Import the repo into Vercel (or redeploy an existing project after pulling
+   this change).
 2. Add an env var `VITE_API_BASE_URL` set to the backend URL from step 3 above.
 3. Redeploy. The frontend reads this at build time
    (see [frontend/.env.example](frontend/.env.example) and
-   [frontend/src/api/client.ts](frontend/src/api/client.ts)) — without it, the
-   app falls back to `http://localhost:8000`, which only works when both
-   halves run on your own machine.
+   [frontend/src/api/client.ts](frontend/src/api/client.ts)). Without it, a
+   production build shows a "Backend not configured" screen with these same
+   instructions instead of failing silently.
 
 **Limitation:** most free/low-cost hosts for persistent processes don't
 guarantee the local disk survives a redeploy or restart. Your portfolio and
